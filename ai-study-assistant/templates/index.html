@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptCraft AI — Prompt Engineering Studio & Chatbot</title>
+  
+  <!-- Modern Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="light-theme">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header id="mainNav" class="top-nav hidden">
+    <div class="nav-brand" id="navBrand">
+      <div class="brand-chip-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="2"/>
+          <rect x="9" y="9" width="6" height="6"/>
+          <path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/>
+        </svg>
+      </div>
+      <div class="brand-text-wrap">
+        <div class="brand-title-row">
+          <span class="brand-name">PromptCraft</span>
+          <span class="brand-ai-badge">AI</span>
+        </div>
+        <span class="brand-subtitle" id="navSubtitle">Prompt Engineering Studio</span>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <!-- Dashboard button visible only on chat view -->
+      <button class="nav-btn nav-btn-outline hidden" id="navDashboardBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/>
+          <rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        <span>Dashboard</span>
+      </button>
+
+      <div class="nav-user-greeting">
+        <span class="greeting-label" id="userGreetingLabel">Welcome,</span>
+        <strong id="navUserName">Admin User</strong>
+      </div>
+
+      <!-- Theme Toggle Button -->
+      <button class="icon-toggle-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="moon-icon hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <!-- Logout Button -->
+      <button class="nav-btn nav-btn-outline" id="logoutBtn" title="Log Out">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Logout</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 1. SIGN IN VIEW ==================== -->
+  <main id="view-signin" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-icon-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="2"/>
+          <rect x="9" y="9" width="6" height="6"/>
+          <path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/>
+        </svg>
+      </div>
+
+      <h1 class="auth-title">Welcome!!!</h1>
+      <p class="auth-subtitle">Please sign in to continue to your dashboard.</p>
+
+      <div class="alert-box error hidden" id="signinError"></div>
+
+      <form id="signinForm" class="auth-form">
+        <div class="form-group">
+          <label class="input-label" for="signinEmail">Username or Email</label>
+          <div class="input-container">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <input type="text" id="signinEmail" class="form-control" placeholder="Username or Email" required autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="input-label" for="signinPassword">Password</label>
+          <div class="input-container">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input type="password" id="signinPassword" class="form-control" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-gradient-primary" id="signinSubmitBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/>
+            <line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          <span>Log In to Dashboard</span>
+        </button>
+      </form>
+
+      <div class="auth-divider"></div>
+      <p class="auth-footer-text">
+        Don't have an account? <a href="#" id="goToSignup" class="auth-link">Sign Up Now</a>
+      </p>
+    </div>
+  </main>
+
+  <!-- ==================== 2. SIGN UP VIEW ==================== -->
+  <main id="view-signup" class="auth-wrapper hidden">
+    <div class="auth-card">
+      <div class="auth-icon-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="8.5" cy="7" r="4"/>
+          <line x1="20" y1="8" x2="20" y2="14"/>
+          <line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+      </div>
+
+      <h1 class="auth-title">Create an Account</h1>
+      <p class="auth-subtitle">Join PromptCraft AI Chatbot & Dashboard</p>
+
+      <div class="alert-box error hidden" id="signupError"></div>
+
+      <form id="signupForm" class="auth-form">
+        <div class="form-group">
+          <label class="input-label" for="signupName">Full Name</label>
+          <div class="input-container">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="3"/>
+              <circle cx="9" cy="10" r="2"/>
+              <line x1="15" y1="8" x2="17" y2="8"/>
+              <line x1="15" y1="12" x2="17" y2="12"/>
+              <line x1="7" y1="16" x2="17" y2="16"/>
+            </svg>
+            <input type="text" id="signupName" class="form-control" placeholder="John Doe" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="input-label" for="signupEmail">Username or Email</label>
+          <div class="input-container">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>
+            </svg>
+            <input type="text" id="signupEmail" class="form-control" placeholder="john@example.com" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="input-label" for="signupPassword">Password</label>
+          <div class="input-container">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input type="password" id="signupPassword" class="form-control" placeholder="Create a password" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="input-label" for="signupConfirmPassword">Confirm Password</label>
+          <div class="input-container">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <input type="password" id="signupConfirmPassword" class="form-control" placeholder="Repeat password" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-gradient-primary" id="signupSubmitBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <span>Create Account & Log In</span>
+        </button>
+      </form>
+
+      <div class="auth-divider"></div>
+      <p class="auth-footer-text">
+        Already have an account? <a href="#" id="goToSignin" class="auth-link">Log In</a>
+      </p>
+    </div>
+  </main>
+
+  <!-- ==================== 3. LANDING / DASHBOARD VIEW ==================== -->
+  <main id="view-dashboard" class="landing-wrapper hidden">
+    <div class="landing-content">
+      <div class="hero-pill-badge">
+        <span class="sparkle-icon">✨</span>
+        <span>Prompt Engineering AI Assistant</span>
+      </div>
+
+      <h1 class="hero-main-title">
+        Master AI Prompting<br />
+        <span class="gradient-text">Simple, Smart & Interactive</span>
+      </h1>
+
+      <p class="hero-description">
+        Explore prompt engineering techniques or chat directly with<br />
+        our AI assistant to craft high-performing prompts.
+      </p>
+
+      <div class="hero-cta-wrap">
+        <button class="btn-gradient-primary btn-hero-cta" id="startChatbotBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Start AI Chatbot</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 4. PROMPT ENGINEERING CHATBOT VIEW ==================== -->
+  <main id="view-chat" class="chat-wrapper hidden">
+    <div class="chat-container">
+      
+      <!-- Scrollable Message Stream -->
+      <div class="chat-messages-scroll" id="chatMessagesScroll">
+        
+        <!-- Empty State Hero (Image 4) -->
+        <div class="chat-empty-state" id="chatEmptyState">
+          <div class="chat-bot-icon-badge">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="10" rx="2"/>
+              <circle cx="12" cy="5" r="2"/>
+              <path d="M12 7v4"/>
+              <line x1="8" y1="16" x2="8" y2="16"/>
+              <line x1="16" y1="16" x2="16" y2="16"/>
+            </svg>
+          </div>
+
+          <h2 class="chat-empty-title">Prompt Engineering AI Chatbot</h2>
+          <p class="chat-empty-desc">
+            Ask me anything about Prompt Engineering! From Zero-Shot & Chain-of-Thought<br />
+            prompting to System Prompts, ReAct agents, and anti-hallucination techniques.
+          </p>
+
+          <!-- Quick Starter Prompts -->
+          <div class="quick-prompts-grid">
+            <button class="quick-prompt-pill" data-prompt="What is Prompt Engineering? Explain definition, purpose, components and one example for a CSE student.">
+              <span class="emoji">🤖</span>
+              <span>What is Prompt Engineering?</span>
+            </button>
+            <button class="quick-prompt-pill" data-prompt="Explain Zero-Shot, One-Shot, and Few-Shot prompting with examples. Classify: The course was excellent and useful.">
+              <span class="emoji">🎯</span>
+              <span>Zero / One / Few-Shot</span>
+            </button>
+            <button class="quick-prompt-pill" data-prompt="How do I write summarization prompts? Give bullet-point summary and revision notes examples.">
+              <span class="emoji">📝</span>
+              <span>Summarization Prompts</span>
+            </button>
+            <button class="quick-prompt-pill" data-prompt="Explain classification and sentiment analysis prompts with examples of single and multiple feedback classification.">
+              <span class="emoji">📊</span>
+              <span>Classification & Sentiment</span>
+            </button>
+            <button class="quick-prompt-pill" data-prompt="How do I write information extraction prompts? Show resume extraction and structured table extraction examples.">
+              <span class="emoji">🔍</span>
+              <span>Information Extraction</span>
+            </button>
+            <button class="quick-prompt-pill" data-prompt="Explain role prompting. Act as a Java instructor and explain arrays to a beginner.">
+              <span class="emoji">🎭</span>
+              <span>Role Prompting</span>
+            </button>
+            <button class="quick-prompt-pill" data-prompt="How do I get structured output from AI? Show fixed headings and JSON output examples.">
+              <span class="emoji">📋</span>
+              <span>Structured Output (JSON)</span>
+            </button>
+            <button class="quick-prompt-pill" data-prompt="How do I write Java coding prompts? Write a Java program to find the second largest element in an array.">
+              <span class="emoji">💻</span>
+              <span>Coding Prompts (Java)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Conversation Stream (Image 5) -->
+        <div class="chat-stream" id="chatStream"></div>
+      </div>
+
+      <!-- Docked Bottom Input Area -->
+      <div class="chat-bottom-dock">
+        <!-- Suggested / Examples chips row -->
+        <div class="suggested-chips-bar">
+          <div class="chips-scroll-container">
+            <button class="suggested-chip" data-prompt="How do I improve a vague prompt? Rewrite: Explain DBMS for a 2nd-year CSE student.">Improve Vague Prompt</button>
+            <button class="suggested-chip" data-prompt="Explain Chain of Thought prompting with examples.">Chain of Thought</button>
+            <button class="suggested-chip" data-prompt="How do I generate and rewrite professional content? Write a formal internship permission email.">Content Generation</button>
+            <button class="suggested-chip" data-prompt="How do I optimize prompts for consistency? Compare Prompt A vs Prompt B.">Prompt Optimization</button>
+            <button class="suggested-chip" data-prompt="How do I plan a complex project? Create a plan for a student feedback analysis website.">Complex Tasks & Planning</button>
+            <button class="suggested-chip" data-prompt="How do I write SQL prompts? Write MySQL to find top 5 students by marks.">SQL & Database</button>
+            <button class="suggested-chip" data-prompt="How do I write data analysis prompts? Analyze student performance dataset and recommend a chart.">Data Analysis</button>
+            <button class="suggested-chip" data-prompt="How do I handle multimodal document analysis prompts? Explain PDF extraction prompts.">Multimodal & Documents</button>
+            <button class="suggested-chip" data-prompt="What is RAG? How do I write grounded answer prompts using only provided documents?">RAG & Grounded Answers</button>
+            <button class="suggested-chip" data-prompt="What is prompt injection? How do I detect and prevent it? Treat user input as untrusted data.">Prompt Injection & Safety</button>
+            <button class="suggested-chip" data-prompt="How do I evaluate AI responses? Explain A/B testing for prompts with a rubric.">Evaluation & A/B Testing</button>
+            <button class="suggested-chip" data-prompt="Describe prompt engineering mini projects: student feedback analyser, AI timetable, and prompt optimizer tool.">Mini Projects</button>
+            <button class="suggested-chip" data-prompt="How do I create a reusable prompt template? Explain prompt documentation and versioning (v1, v2, v3).">Prompt Library & Versioning</button>
+            <button class="suggested-chip" data-prompt="Give me a 30-second viva answer for Prompt Engineering. Also give 20 interview questions from basic to advanced.">Viva & Interview Prep</button>
+            <button class="suggested-chip" data-prompt="Top Prompt Engineering Best Practices">Best Practices</button>
+            <button class="suggested-chip" data-prompt="How Temperature and Top-P affect LLM outputs">Temperature & Top-P</button>
+          </div>
+        </div>
+
+        <!-- Input Bar -->
+        <form class="chat-input-bar" id="chatInputForm">
+          <input 
+            type="text" 
+            id="chatInput" 
+            class="chat-text-input" 
+            placeholder="Ask any question about prompt engineering..." 
+            autocomplete="off"
+          />
+          
+          <button type="button" class="chat-action-btn btn-trash" id="clearChatBtn" title="Clear conversation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+
+          <button type="submit" class="chat-action-btn btn-send" id="chatSendBtn" title="Send question">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      // DOM Elements
+      const mainNav = document.getElementById("mainNav");
+      const navSubtitle = document.getElementById("navSubtitle");
+      const navDashboardBtn = document.getElementById("navDashboardBtn");
+      const navUserName = document.getElementById("navUserName");
+      const userGreetingLabel = document.getElementById("userGreetingLabel");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      // Views
+      const viewSignin = document.getElementById("view-signin");
+      const viewSignup = document.getElementById("view-signup");
+      const viewDashboard = document.getElementById("view-dashboard");
+      const viewChat = document.getElementById("view-chat");
+
+      // Auth Forms
+      const signinForm = document.getElementById("signinForm");
+      const signupForm = document.getElementById("signupForm");
+      const signinError = document.getElementById("signinError");
+      const signupError = document.getElementById("signupError");
+      const goToSignup = document.getElementById("goToSignup");
+      const goToSignin = document.getElementById("goToSignin");
+
+      // Chat Elements
+      const startChatbotBtn = document.getElementById("startChatbotBtn");
+      const chatMessagesScroll = document.getElementById("chatMessagesScroll");
+      const chatEmptyState = document.getElementById("chatEmptyState");
+      const chatStream = document.getElementById("chatStream");
+      const chatInputForm = document.getElementById("chatInputForm");
+      const chatInput = document.getElementById("chatInput");
+      const chatSendBtn = document.getElementById("chatSendBtn");
+      const clearChatBtn = document.getElementById("clearChatBtn");
+
+      // App State
+      let currentUser = null;
+      let chatHistory = [];
+      let isLoading = false;
+      let currentTheme = localStorage.getItem("promptcraft_theme") || "light";
+
+      // Apply initial theme
+      function applyTheme(theme) {
+        currentTheme = theme;
+        document.body.className = theme === "dark" ? "dark-theme" : "light-theme";
+        localStorage.setItem("promptcraft_theme", theme);
+        const sun = themeToggleBtn.querySelector(".sun-icon");
+        const moon = themeToggleBtn.querySelector(".moon-icon");
+        if (theme === "dark") {
+          sun.classList.add("hidden");
+          moon.classList.remove("hidden");
+        } else {
+          sun.classList.remove("hidden");
+          moon.classList.add("hidden");
+        }
+      }
+      applyTheme(currentTheme);
+
+      themeToggleBtn.addEventListener("click", () => {
+        applyTheme(currentTheme === "light" ? "dark" : "light");
+      });
+
+      // View Navigation
+      function showView(viewName) {
+        viewSignin.classList.toggle("hidden", viewName !== "signin");
+        viewSignup.classList.toggle("hidden", viewName !== "signup");
+        viewDashboard.classList.toggle("hidden", viewName !== "dashboard");
+        viewChat.classList.toggle("hidden", viewName !== "chat");
+
+        if (viewName === "signin" || viewName === "signup") {
+          mainNav.classList.add("hidden");
+        } else {
+          mainNav.classList.remove("hidden");
+          if (currentUser) {
+            navUserName.textContent = currentUser.name || "Admin User";
+          }
+          if (viewName === "dashboard") {
+            navSubtitle.textContent = "Prompt Engineering Studio";
+            userGreetingLabel.textContent = "Welcome,";
+            navDashboardBtn.classList.add("hidden");
+          } else if (viewName === "chat") {
+            navSubtitle.textContent = "Prompt Engineering Chatbot Assistant";
+            userGreetingLabel.textContent = "User:";
+            navDashboardBtn.classList.remove("hidden");
+            chatHistory = [];
+            saveUserChat();
+            renderChat();
+          }
+        }
+      }
+
+      // Switch views handlers
+      goToSignup.addEventListener("click", (e) => { e.preventDefault(); showView("signup"); });
+      goToSignin.addEventListener("click", (e) => { e.preventDefault(); showView("signin"); });
+      navDashboardBtn.addEventListener("click", () => showView("dashboard"));
+      startChatbotBtn.addEventListener("click", () => {
+        showView("chat");
+        chatInput.focus();
+      });
+
+      // Local storage for chat history
+      function getStorageKey() {
+        return `promptcraft_chat_${currentUser ? currentUser.email : "guest"}`;
+      }
+
+      function loadUserChat() {
+        try {
+          const raw = localStorage.getItem(getStorageKey());
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveUserChat() {
+        try {
+          localStorage.setItem(getStorageKey(), JSON.stringify(chatHistory));
+        } catch (e) {}
+      }
+
+      // Format markdown-like text to rich HTML
+      function formatBotResponse(rawText) {
+        if (!rawText) return "";
+
+        // Remove "Topic X:" or "Topic X" or "Topic:" patterns
+        let processed = rawText
+          .replace(/\*\*Topic \d+:\s*([^*]+)\*\*/gi, '**$1**')
+          .replace(/\*\*Topic \d+\*\*/gi, 'This section')
+          .replace(/\bTopic:\s*/gi, '');
+
+        let formatted = processed
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+
+        // Format code blocks (```code```)
+        formatted = formatted.replace(/```([\s\S]*?)```/g, (match, p1) => {
+          return `<pre class="code-block"><code>${p1.trim()}</code></pre>`;
+        });
+
+        // Format inline code
+        formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+
+        // Format bold text
+        formatted = formatted.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+        // Format bullet points
+        const lines = formatted.split("\n");
+        let inList = false;
+        let resultLines = [];
+
+        for (let line of lines) {
+          const trimmed = line.trim();
+          const trimmedLower = trimmed.toLowerCase();
+
+          // Avoid pro tip line for all
+          if (trimmed.startsWith("💡") || trimmed.includes("Pro Tip:") || trimmedLower.includes("pro tip")) {
+            continue;
+          }
+
+          if (trimmed.startsWith("• ") || trimmed.startsWith("- ") || /^\d+\.\s/.test(trimmed)) {
+            if (!inList) {
+              resultLines.push('<ul class="bot-list">');
+              inList = true;
+            }
+            const itemText = trimmed.replace(/^[•\-\d\.]+\s*/, "");
+            resultLines.push(`<li>${itemText}</li>`);
+          } else {
+            if (inList) {
+              resultLines.push('</ul>');
+              inList = false;
+            }
+            if (trimmed === "") {
+              resultLines.push('<div class="spacer-line"></div>');
+            } else {
+              resultLines.push(`<p class="bot-p">${line}</p>`);
+            }
+          }
+        }
+        if (inList) {
+          resultLines.push('</ul>');
+        }
+
+        return resultLines.join("");
+      }
+
+      function formatTime(isoOrDate) {
+        const d = isoOrDate ? new Date(isoOrDate) : new Date();
+        let hours = d.getHours();
+        let minutes = d.getMinutes();
+        const ampm = hours >= 12 ? "PM" : "AM";
+        hours = hours % 12;
+        hours = hours ? hours : 12;
+        minutes = minutes < 10 ? "0" + minutes : minutes;
+        const formattedHours = hours < 10 ? "0" + hours : hours;
+        return `${formattedHours}:${minutes} ${ampm}`;
+      }
+
+      function renderChat() {
+        if (chatHistory.length === 0) {
+          chatEmptyState.classList.remove("hidden");
+          chatStream.innerHTML = "";
+        } else {
+          chatEmptyState.classList.add("hidden");
+          chatStream.innerHTML = chatHistory.map((item, index) => {
+            const timeStr = item.time || formatTime(new Date());
+            if (item.role === "user") {
+              return `
+                <div class="message-row user-row" id="msg-${index}">
+                  <div class="message-bubble user-bubble">
+                    <div class="message-text">${item.text}</div>
+                  </div>
+                  <div class="avatar-wrap user-avatar-wrap">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                  </div>
+                </div>
+              `;
+            } else {
+              return `
+                <div class="message-row bot-row" id="msg-${index}">
+                  <div class="avatar-wrap bot-avatar-wrap">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="4" y="4" width="16" height="16" rx="2"/>
+                      <rect x="9" y="9" width="6" height="6"/>
+                      <path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/>
+                    </svg>
+                  </div>
+                  <div class="bot-card-container">
+                    <div class="message-bubble bot-bubble">
+                      ${formatBotResponse(item.text)}
+                    </div>
+                    <div class="message-timestamp">${timeStr}</div>
+                  </div>
+                </div>
+              `;
+            }
+          }).join("");
+        }
+
+        // Auto scroll to bottom smoothly
+        setTimeout(() => {
+          chatMessagesScroll.scrollTo({
+            top: chatMessagesScroll.scrollHeight,
+            behavior: "smooth"
+          });
+        }, 50);
+      }
+
+      // API Helper
+      async function postJSON(url, data) {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data || {})
+        });
+        const json = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(json.error || "An unexpected error occurred.");
+        }
+        return json;
+      }
+
+      // Sign In Form Handler
+      signinForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        signinError.classList.add("hidden");
+        const submitBtn = document.getElementById("signinSubmitBtn");
+        submitBtn.disabled = true;
+
+        try {
+          const res = await postJSON("/api/signin", {
+            email: document.getElementById("signinEmail").value,
+            password: document.getElementById("signinPassword").value
+          });
+          currentUser = res.user;
+          chatHistory = loadUserChat();
+          renderChat();
+          showView("dashboard");
+        } catch (err) {
+          signinError.textContent = err.message;
+          signinError.classList.remove("hidden");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      // Sign Up Form Handler
+      signupForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        signupError.classList.add("hidden");
+
+        const name = document.getElementById("signupName").value;
+        const email = document.getElementById("signupEmail").value;
+        const password = document.getElementById("signupPassword").value;
+        const confirmPassword = document.getElementById("signupConfirmPassword").value;
+
+        if (password !== confirmPassword) {
+          signupError.textContent = "Passwords do not match!";
+          signupError.classList.remove("hidden");
+          return;
+        }
+
+        const submitBtn = document.getElementById("signupSubmitBtn");
+        submitBtn.disabled = true;
+
+        try {
+          const res = await postJSON("/api/signup", { name, email, password });
+          currentUser = res.user;
+          chatHistory = [];
+          renderChat();
+          showView("dashboard");
+        } catch (err) {
+          signupError.textContent = err.message;
+          signupError.classList.remove("hidden");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      // Logout Handler
+      logoutBtn.addEventListener("click", async () => {
+        try {
+          await postJSON("/api/logout", {});
+        } catch (e) {}
+        currentUser = null;
+        chatHistory = [];
+        signinForm.reset();
+        showView("signin");
+      });
+
+      // Clear Chat Handler
+      clearChatBtn.addEventListener("click", () => {
+        if (confirm("Are you sure you want to clear the conversation history?")) {
+          chatHistory = [];
+          saveUserChat();
+          renderChat();
+        }
+      });
+
+      // Send Prompt Message
+      async function sendPrompt(promptText) {
+        const query = (promptText || chatInput.value || "").trim();
+        if (!query || isLoading) return;
+
+        chatInput.value = "";
+        const nowTime = formatTime(new Date());
+
+        // Append user message
+        chatHistory.push({
+          role: "user",
+          text: query,
+          time: nowTime
+        });
+        renderChat();
+
+        // Temporary bot typing indicator
+        isLoading = true;
+        chatSendBtn.disabled = true;
+
+        const typingIndicator = document.createElement("div");
+        typingIndicator.className = "message-row bot-row typing-row";
+        typingIndicator.id = "typingIndicator";
+        typingIndicator.innerHTML = `
+          <div class="avatar-wrap bot-avatar-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+              <rect x="9" y="9" width="6" height="6"/>
+              <path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/>
+            </svg>
+          </div>
+          <div class="bot-card-container">
+            <div class="message-bubble bot-bubble typing-bubble">
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+            </div>
+          </div>
+        `;
+        chatStream.appendChild(typingIndicator);
+        chatMessagesScroll.scrollTop = chatMessagesScroll.scrollHeight;
+
+        try {
+          const res = await postJSON("/api/search", { query });
+          const ind = document.getElementById("typingIndicator");
+          if (ind) ind.remove();
+
+          chatHistory.push({
+            role: "assistant",
+            text: res.response,
+            time: formatTime(new Date())
+          });
+          saveUserChat();
+          renderChat();
+        } catch (err) {
+          const ind = document.getElementById("typingIndicator");
+          if (ind) ind.remove();
+
+          chatHistory.push({
+            role: "assistant",
+            text: `⚠️ **Error**: ${err.message}`,
+            time: formatTime(new Date())
+          });
+          renderChat();
+        } finally {
+          isLoading = false;
+          chatSendBtn.disabled = false;
+          chatInput.focus();
+        }
+      }
+
+      chatInputForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        sendPrompt();
+      });
+
+      // Quick prompt pills listener
+      document.querySelectorAll(".quick-prompt-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const prompt = btn.getAttribute("data-prompt");
+          sendPrompt(prompt);
+        });
+      });
+
+      // Suggested chips listener
+      document.querySelectorAll(".suggested-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const prompt = btn.getAttribute("data-prompt");
+          sendPrompt(prompt);
+        });
+      });
+
+      // Check Session on Start
+      async function checkSession() {
+        try {
+          const res = await fetch("/api/session");
+          const data = await res.json();
+          if (data && data.user) {
+            currentUser = data.user;
+            chatHistory = loadUserChat();
+            renderChat();
+            showView("dashboard");
+            return;
+          }
+        } catch (e) {}
+        showView("signin");
+      }
+
+      checkSession();
+    })();
+  </script>
+</body>
+</html>
